@@ -19,7 +19,7 @@ Pocket Gallery is a mobile application built with React Native and Expo. It allo
 2. Navigate to the project folder:
 
    ```bash
-   cd pocket-gallery
+   cd pocketgallery
    ```
 
 3. Install dependencies:
