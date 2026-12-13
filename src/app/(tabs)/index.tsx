@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ActivityIndicator,
@@ -11,10 +12,11 @@ import {
   View,
 } from "react-native";
 
-import Searchbar from "../components/Searchbar";
-import { useArtworks } from "../hooks/useArtworks";
+import Searchbar from "../../components/Searchbar";
+import { useArtworks } from "../../hooks/useArtworks";
 
 export default function Index() {
+  const router = useRouter();
   const [keyword, setKeyword] = useState("");
 
   const {
@@ -70,7 +72,14 @@ export default function Index() {
         keyExtractor={(item) => item.id.toString()}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <Pressable
+      style={styles.card}
+      accessibilityRole="button"
+      onPress={() => router.push({
+        pathname: "/detail",
+        params: { id: String(item.id) },
+      })}
+    >
             {item.imageUrl ? (
               <Image
                 source={{ uri: item.imageUrl }}
@@ -98,7 +107,7 @@ export default function Index() {
                 View more details ›
               </Text>
             </View>
-          </View>
+          </Pressable>
         )}
         ListFooterComponent={
           <View>

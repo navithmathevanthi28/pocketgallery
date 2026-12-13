@@ -1,4 +1,3 @@
-
 const BASE = "https://openaccess-api.clevelandart.org/api/artworks/";
 
 type ApiArtwork = {
@@ -49,5 +48,38 @@ export async function searchArtworks(
   return {
     total: json.info.total,
     items,
+  };
+}
+
+export type ArtworkDetail = Artwork & {
+  date: string | null;
+  description: string | null;
+  medium: string | null;
+  location: string | null;
+  artworkUrl: string | null;
+};
+
+export async function getArtworkDetail(
+  id: string,
+  signal?: AbortSignal
+): Promise<ArtworkDetail> {
+  const response = await fetch(BASE + id, { signal });
+
+  if (!response.ok) {
+    throw new Error("Could not load artwork");
+  }
+
+  const { data } = await response.json();
+
+  return {
+    id: data.id,
+    title: data.title,
+    creator: data.creators?.[0]?.description ?? null,
+    imageUrl: data.images?.web?.url ?? null,
+    date: data.creation_date ?? null,
+    description: data.description || data.tombstone || null,
+    medium: data.technique ?? null,
+    location: data.current_location ?? null,
+    artworkUrl: data.url ?? null,
   };
 }
