@@ -41,11 +41,15 @@ Pocket Gallery is a mobile application built with React Native and Expo. It allo
 - React Native
 - Expo
 - TypeScript
+- Expo Router
+- SQLite
+- Drizzle ORM
+- Expo File System
 - Cleveland Museum of Art Open Access API
 
 ## Expo SDK Version
 
-58.0.26
+SDK 58 (Expo package 58.0.26)
 
 ## Data Source
 
