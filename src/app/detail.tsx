@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSaveArtwork } from "../hooks/useSaveArtwork";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -17,6 +18,7 @@ import { useArtworkDetail } from "../hooks/useArtworkDetail";
 export default function DetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { save, saving, message } = useSaveArtwork();
   const [fullScreen, setFullScreen] = useState(false);
 
   const { artwork, loading, error, retry } =
@@ -108,6 +110,26 @@ export default function DetailScreen() {
                 {artwork.description}
               </Text>
             </>
+          )}
+
+          <Pressable
+            style={styles.button}
+            onPress={() => save(artwork)}
+            disabled={saving}
+            accessibilityRole="button"
+          >
+            <Text style={styles.buttonText}>
+              {saving ? "Saving artwork..." : "Save artwork"}
+            </Text>
+          </Pressable>
+
+          {!!message && (
+            <Text
+              style={styles.text}
+              accessibilityLiveRegion="polite"
+            >
+              {message}
+            </Text>
           )}
 
           <Text style={styles.source}>

@@ -3,6 +3,7 @@ import {
   ArtworkDetail,
   getArtworkDetail,
 } from "../api/museum";
+import { getSavedArtwork } from "../db/artworkStorage";
 
 export function useArtworkDetail(id: string) {
   const [artwork, setArtwork] =
@@ -18,24 +19,34 @@ export function useArtworkDetail(id: string) {
     setError("");
     setArtwork(null);
 
-    getArtworkDetail(id, controller.signal)
-      .then((result) => {
+    async function load() {
+      try {
+        const saved = await getSavedArtwork(Number(id));
+
+        const result = saved
+          ? {
+              ...saved,
+              imageUrl: saved.localImage ?? saved.imageUrl,
+            }
+          : await getArtworkDetail(id, controller.signal);
+
         if (!controller.signal.aborted) {
           setArtwork(result);
         }
-      })
-      .catch(() => {
+      } catch {
         if (!controller.signal.aborted) {
           setError(
             "Could not load artwork. Check your connection and try again."
           );
         }
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
         }
-      });
+      }
+    }
+
+    load();
 
     return () => controller.abort();
   }, [id, attempt]);
