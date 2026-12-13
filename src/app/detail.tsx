@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 import { useState } from "react";
 import { useSaveArtwork } from "../hooks/useSaveArtwork";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -18,6 +19,8 @@ import { useArtworkDetail } from "../hooks/useArtworkDetail";
 export default function DetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { theme } = useSettings();
+  const styles = createStyles(theme);
   const { save, saving, message } = useSaveArtwork();
   const [fullScreen, setFullScreen] = useState(false);
 
@@ -36,7 +39,7 @@ export default function DetailScreen() {
 
       {loading && (
         <View>
-          <ActivityIndicator size="large" color="#000" />
+          <ActivityIndicator size="large" color={theme.text} />
           <Text style={styles.text}>Loading artwork...</Text>
         </View>
       )}
@@ -169,11 +172,11 @@ export default function DetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useSettings>['theme']) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.background,
   },
   back: {
     minHeight: 48,
@@ -184,13 +187,13 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: 280,
-    backgroundColor: "#EEEEEE",
+    backgroundColor: theme.inactive,
     borderRadius: 10,
   },
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    color: "#000000",
+    color: theme.text,
     marginTop: 16,
     marginBottom: 8,
   },
@@ -199,29 +202,29 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginTop: 24,
     marginBottom: 8,
-    color: "#000000",
+    color: theme.text,
   },
   text: {
     fontSize: 16,
-    color: "#222222",
+    color: theme.text,
     lineHeight: 24,
     marginBottom: 5,
   },
   button: {
-    backgroundColor: "#000000",
+    backgroundColor: theme.button,
     padding: 15,
     borderRadius: 8,
     alignItems: "center",
     marginVertical: 12,
   },
   buttonText: {
-    color: "#FFFFFF",
+    color: theme.buttonText,
     fontSize: 16,
     fontWeight: "bold",
   },
   outlineButton: {
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: theme.border,
     borderRadius: 8,
     padding: 12,
     alignItems: "center",
@@ -229,13 +232,13 @@ const styles = StyleSheet.create({
   },
   source: {
     textAlign: "center",
-    color: "#444444",
+    color: theme.secondary,
     fontSize: 13,
     marginVertical: 20,
   },
   fullScreen: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: theme.button,
     padding: 12,
   },
   fullImage: {

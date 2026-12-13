@@ -1,3 +1,4 @@
+import { useSettings } from "../../hooks/useSettings";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -15,6 +16,8 @@ import { useSavedArtworks } from "../../hooks/useSavedArtworks";
 
 export default function SavedScreen() {
   const router = useRouter();
+  const { theme } = useSettings();
+  const styles = createStyles(theme);
 
   const {
     artworks,
@@ -36,7 +39,7 @@ export default function SavedScreen() {
       <Text style={styles.text}>Available offline</Text>
 
       {loading && (
-        <ActivityIndicator size="large" color="#000" />
+        <ActivityIndicator size="large" color={theme.text} />
       )}
 
       {!!error && (
@@ -138,30 +141,30 @@ export default function SavedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useSettings>['theme']) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.background,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#000000",
+    color: theme.text,
     marginBottom: 16,
   },
   text: {
     fontSize: 16,
-    color: "#333333",
+    color: theme.secondary,
     marginBottom: 12,
   },
   card: {
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: theme.border,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.background,
   },
   row: {
     flexDirection: "row",
@@ -170,7 +173,7 @@ const styles = StyleSheet.create({
   image: {
     width: 90,
     height: 100,
-    backgroundColor: "#EEEEEE",
+    backgroundColor: theme.inactive,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
@@ -182,22 +185,22 @@ const styles = StyleSheet.create({
   artworkTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#000000",
+    color: theme.text,
   },
   artist: {
     fontSize: 15,
-    color: "#444444",
+    color: theme.secondary,
     marginTop: 4,
   },
   details: {
     fontSize: 14,
-    color: "#333333",
+    color: theme.secondary,
     textAlign: "right",
     marginTop: 12,
   },
   button: {
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: theme.border,
     borderRadius: 8,
     padding: 12,
     minHeight: 48,
@@ -207,7 +210,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 16,
-    color: "#000000",
+    color: theme.text,
     fontWeight: "bold",
   },
 });

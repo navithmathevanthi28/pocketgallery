@@ -1,22 +1,26 @@
 import { Tabs } from "expo-router";
+import { useSettings } from "../../hooks/useSettings";
 
 export default function TabLayout() {
+  const { theme } = useSettings();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#FFFFFF",
-        tabBarInactiveTintColor: "#333333",
-        tabBarActiveBackgroundColor: "#000000",
-        tabBarInactiveBackgroundColor: "#E6E6E6",
-        tabBarShowIcon: false,
+        tabBarActiveTintColor: theme.buttonText,
+        tabBarInactiveTintColor: theme.text,
+        tabBarActiveBackgroundColor: theme.button,
+        tabBarInactiveBackgroundColor: theme.inactive,
+        tabBarIcon: () => null,
         tabBarLabelPosition: "beside-icon",
         tabBarLabelStyle: {
           fontSize: 16,
           fontWeight: "bold",
         },
         tabBarStyle: {
-          backgroundColor: "#FFFFFF",
+          backgroundColor: theme.background,
+          borderTopColor: theme.border,
           height: 85,
           paddingTop: 8,
           paddingBottom: 20,

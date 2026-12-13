@@ -1,3 +1,4 @@
+import { useSettings } from "../hooks/useSettings";
 
 import { StyleSheet, TextInput, View, Pressable, Text } from "react-native";
 
@@ -12,10 +13,20 @@ const TextInputExample = ({
   setKeyword,
   onSearch,
 }: SearchbarProps) => {
+  const { theme } = useSettings();
   return (
     <View style={styles.container}>
       <TextInput
-        style={styles.input}
+        style={[
+        styles.input,
+        {
+          color: theme.text,
+          borderColor: theme.border,
+          backgroundColor: theme.background,
+        },
+      ]}
+      placeholderTextColor={theme.secondary}
+      accessibilityLabel="Search artworks" 
         value={keyword}
         onChangeText={setKeyword}
         placeholder="Search artworks..."
@@ -23,8 +34,8 @@ const TextInputExample = ({
         returnKeyType="search"
       />
 
-      <Pressable style={styles.button} onPress={onSearch}>
-        <Text style={styles.buttonText}>Search</Text>
+      <Pressable style={[styles.button, { backgroundColor: theme.button }]} onPress={onSearch}>
+        <Text style={[styles.buttonText, { color: theme.buttonText }]}>Search</Text>
       </Pressable>
     </View>
   );

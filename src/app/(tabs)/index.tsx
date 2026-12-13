@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { getSetting } from "../../db/settingsStorage";
+import ArtworkImage from "../../components/ArtworkImage";
+import { useSettings } from "../../hooks/useSettings";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -17,6 +20,8 @@ import { useArtworks } from "../../hooks/useArtworks";
 
 export default function Index() {
   const router = useRouter();
+  const { theme, ready } = useSettings();
+  const styles = createStyles(theme);
   const [keyword, setKeyword] = useState("");
 
   const {
@@ -28,6 +33,25 @@ export default function Index() {
     loadMore,
     hasSearched,
   } = useArtworks();
+
+  const restored = useRef(false);
+
+  useEffect(() => {
+    if (!ready || restored.current) return;
+
+    restored.current = true;
+
+    getSetting("lastSearch", "")
+      .then(previousSearch => {
+        if (previousSearch) {
+          setKeyword(previousSearch);
+          search(previousSearch);
+        }
+      })
+      .catch(() => {
+        console.log("Could not restore previous search");
+      });
+  }, [ready, search]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -71,50 +95,47 @@ export default function Index() {
         data={artworks}
         keyExtractor={(item) => item.id.toString()}
         keyboardShouldPersistTaps="handled"
-        renderItem={({ item }) => (
-          <Pressable
-      style={styles.card}
-      accessibilityRole="button"
-      onPress={() => router.push({
-        pathname: "/detail",
-        params: { id: String(item.id) },
-      })}
-    >
-            {item.imageUrl ? (
-              <Image
-                source={{ uri: item.imageUrl }}
-                style={styles.image}
-                resizeMode="contain"
-                accessible
-                accessibilityLabel={item.title}
+        renderItem={({ item }) => {
+          const openDetails = () => router.push({
+            pathname: "/detail",
+            params: { id: String(item.id) },
+          });
+
+          return (
+            <View style={styles.card}>
+              <ArtworkImage
+                title={item.title}
+                imageUrl={item.imageUrl}
+                onOpen={openDetails}
               />
-            ) : (
-              <View style={styles.image}>
-                <Text>No image</Text>
-              </View>
-            )}
 
-            <View style={styles.cardContent}>
-              <Text style={styles.artworkTitle}>
-                {item.title}
-              </Text>
+              <Pressable
+                style={styles.cardContent}
+                onPress={openDetails}
+                accessibilityRole="button"
+                accessibilityLabel={"View details of " + item.title}
+              >
+                <Text style={styles.artworkTitle}>
+                  {item.title}
+                </Text>
 
-              <Text style={styles.artist}>
-                {item.creator ?? "Artist unknown"}
-              </Text>
+                <Text style={styles.artist}>
+                  {item.creator ?? "Artist unknown"}
+                </Text>
 
-              <Text style={styles.details}>
-                View more details ›
-              </Text>
+                <Text style={styles.details}>
+                  View more details ›
+                </Text>
+              </Pressable>
             </View>
-          </Pressable>
-        )}
+          );
+        }}
         ListFooterComponent={
           <View>
             {loading && (
               <ActivityIndicator
                 size="large"
-                color="#000"
+                color={theme.text}
                 style={styles.loading}
               />
             )}
@@ -143,37 +164,37 @@ export default function Index() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useSettings>['theme']) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.background,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#000000",
+    color: theme.text,
     marginBottom: 20,
   },
   resultCount: {
     fontSize: 16,
-    color: "#000000",
+    color: theme.text,
     marginVertical: 16,
   },
   card: {
     flexDirection: "row",
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: theme.border,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     gap: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.background,
   },
   image: {
     width: 90,
     height: 100,
-    backgroundColor: "#EEEEEE",
+    backgroundColor: theme.inactive,
     borderRadius: 8,
     justifyContent: "center",
     alignItems: "center",
@@ -185,28 +206,28 @@ const styles = StyleSheet.create({
   artworkTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#000000",
+    color: theme.text,
   },
   artist: {
     fontSize: 15,
-    color: "#444444",
+    color: theme.secondary,
     marginTop: 4,
   },
   details: {
     fontSize: 14,
-    color: "#333333",
+    color: theme.secondary,
     textAlign: "right",
     marginTop: 12,
   },
   loadButton: {
-    backgroundColor: "#000000",
+    backgroundColor: theme.button,
     padding: 15,
     borderRadius: 8,
     alignItems: "center",
     marginVertical: 10,
   },
   buttonText: {
-    color: "#FFFFFF",
+    color: theme.buttonText,
     fontSize: 16,
     fontWeight: "bold",
   },
@@ -214,19 +235,19 @@ const styles = StyleSheet.create({
     marginVertical: 20,
   },
   error: {
-    color: "#B00020",
+    color: theme.text,
     fontSize: 16,
     marginVertical: 12,
   },
   message: {
     fontSize: 16,
-    color: "#444444",
+    color: theme.secondary,
     marginVertical: 20,
   },
   source: {
     fontSize: 13,
     textAlign: "center",
-    color: "#444444",
+    color: theme.secondary,
     marginTop: 12,
     marginBottom: 8,
   },

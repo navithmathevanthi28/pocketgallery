@@ -17,7 +17,8 @@ export type Artwork = {
 export async function searchArtworks(
   query: string,
   skip: number,
-  limit: number
+  limit: number,
+  signal?: AbortSignal
 ) {
   const url =
     BASE +
@@ -27,7 +28,7 @@ export async function searchArtworks(
     "&limit=" + limit +
     "&fields=id,title,creators,images";
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error("Could not load artworks");
