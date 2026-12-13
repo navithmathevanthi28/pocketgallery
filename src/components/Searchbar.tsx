@@ -1,6 +1,12 @@
 import { useSettings } from "../hooks/useSettings";
-
-import { StyleSheet, TextInput, View, Pressable, Text } from "react-native";
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  Pressable,
+  Text,
+  useWindowDimensions,
+} from "react-native";
 
 type SearchbarProps = {
   keyword: string;
@@ -8,25 +14,38 @@ type SearchbarProps = {
   onSearch: () => void;
 };
 
-const TextInputExample = ({
+export default function Searchbar({
   keyword,
   setKeyword,
   onSearch,
-}: SearchbarProps) => {
+}: SearchbarProps) {
   const { theme } = useSettings();
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.5;
+
   return (
-    <View style={styles.container}>
+    <View style={[
+      styles.container,
+      largeText && {
+        flexDirection: "column",
+        alignItems: "stretch",
+      },
+    ]}>
       <TextInput
         style={[
-        styles.input,
-        {
-          color: theme.text,
-          borderColor: theme.border,
-          backgroundColor: theme.background,
-        },
-      ]}
-      placeholderTextColor={theme.secondary}
-      accessibilityLabel="Search artworks" 
+          styles.input,
+          {
+            color: theme.text,
+            borderColor: theme.border,
+            backgroundColor: theme.background,
+          },
+          largeText && {
+            flex: 0,
+            width: "100%",
+          },
+        ]}
+        placeholderTextColor={theme.secondary}
+        accessibilityLabel="Search artworks"
         value={keyword}
         onChangeText={setKeyword}
         placeholder="Search artworks..."
@@ -34,12 +53,24 @@ const TextInputExample = ({
         returnKeyType="search"
       />
 
-      <Pressable style={[styles.button, { backgroundColor: theme.button }]} onPress={onSearch}>
-        <Text style={[styles.buttonText, { color: theme.buttonText }]}>Search</Text>
+      <Pressable
+        style={[
+          styles.button,
+          { backgroundColor: theme.button },
+        ]}
+        onPress={onSearch}
+        accessibilityRole="button"
+      >
+        <Text style={[
+          styles.buttonText,
+          { color: theme.buttonText },
+        ]}>
+          Search
+        </Text>
       </Pressable>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -50,21 +81,22 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    height: 45,
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 8,
     paddingHorizontal: 12,
+    paddingVertical: 12,
+    fontSize: 16,
   },
   button: {
-    backgroundColor: "#333",
+    minHeight: 48,
     padding: 12,
     borderRadius: 8,
+    justifyContent: "center",
+    alignItems: "center",
   },
   buttonText: {
-    color: "white",
     fontWeight: "bold",
+    fontSize: 16,
   },
 });
-
-export default TextInputExample;

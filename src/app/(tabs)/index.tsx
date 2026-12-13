@@ -13,6 +13,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 
 import Searchbar from "../../components/Searchbar";
@@ -21,7 +22,9 @@ import { useArtworks } from "../../hooks/useArtworks";
 export default function Index() {
   const router = useRouter();
   const { theme, ready } = useSettings();
-  const styles = createStyles(theme);
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.5;
+  const styles = createStyles(theme, largeText);
   const [keyword, setKeyword] = useState("");
 
   const {
@@ -55,7 +58,12 @@ export default function Index() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Pocket Gallery</Text>
+      <FlatList
+        data={artworks}
+        style={{ flex: 1 }}
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.title}>Pocket Gallery</Text>
 
       <Searchbar
         keyword={keyword}
@@ -70,7 +78,7 @@ export default function Index() {
         <Text style={styles.error}>{error}</Text>
       )}
 
-      {hasSearched && (
+      {hasSearched && !error && !loading && (
         <Text style={styles.resultCount}>
           {artworks.length} of {total} artworks found
         </Text>
@@ -90,9 +98,8 @@ export default function Index() {
             No artworks found. Try another keyword.
           </Text>
         )}
-
-      <FlatList
-        data={artworks}
+          </View>
+        }
         keyExtractor={(item) => item.id.toString()}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => {
@@ -153,18 +160,19 @@ export default function Index() {
                   </Text>
                 </Pressable>
               )}
-          </View>
+          <Text style={styles.source}>
+        Cleveland Museum of Art
+      </Text>
+</View>
         }
       />
 
-      <Text style={styles.source}>
-        Cleveland Museum of Art
-      </Text>
+      
     </SafeAreaView>
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useSettings>['theme']) => StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useSettings>['theme'], largeText: boolean) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
@@ -182,7 +190,7 @@ const createStyles = (theme: ReturnType<typeof useSettings>['theme']) => StyleSh
     marginVertical: 16,
   },
   card: {
-    flexDirection: "row",
+    flexDirection: largeText ? "column" : "row",
     borderWidth: 1,
     borderColor: theme.border,
     borderRadius: 12,
@@ -202,6 +210,7 @@ const createStyles = (theme: ReturnType<typeof useSettings>['theme']) => StyleSh
   cardContent: {
     flex: 1,
     justifyContent: "center",
+    minWidth: 0,
   },
   artworkTitle: {
     fontSize: 18,
