@@ -110,7 +110,14 @@ export default function DetailScreen() {
                 About the artwork
               </Text>
               <Text style={styles.text}>
-                {artwork.description}
+                {artwork.description
+  .replace(/<br\s*\/?>/gi, "\n")
+  .replace(/<\/p>/gi, "\n\n")
+  .replace(/<[^>]*>/g, "")
+  .replace(/&amp;/g, "&")
+  .replace(/&nbsp;/g, " ")
+  .replace(/&quot;/g, '"')
+  .trim()}
               </Text>
             </>
           )}
